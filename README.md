@@ -1,2 +1,163 @@
 # learnify
-AI Skill that takes notes of things it learns while you work with it
+
+An AI skill that takes notes on what it learns while you work with it.
+
+Learnify keeps a portable library of lessons as plain Markdown files. When an agent figures out something reusable, like a fix that finally worked, a non-obvious command or a quirk of a tool, it writes a short note. Before the next task, it reads the notes that apply. Because the notes are ordinary `.md` files with simple frontmatter, any agent or model can read and add to them, not just the one that wrote them.
+
+The skill itself is in [`learnify/SKILL.md`](learnify/SKILL.md).
+
+## Intended use
+
+- **At the end of a task**, when the agent solved something it would otherwise have to rediscover: a working fix after a failure, a setup step, a command with tricky flags, or a correction you gave it.
+- **At the start of a task**, so the agent checks what it already learned before it begins, and skips mistakes it has made before.
+- **When you switch agents or models.** A lesson one assistant learned on Monday is there for a different assistant on Tuesday. Each note records which model wrote it, so you can judge how much to trust it.
+- **When you work on more than one machine.** Each note records its operating system, so a Windows fix isn't applied on Linux and the other way round.
+
+It's meant for lessons that will come up again. It is not a journal or a log of everything the agent did.
+
+## What it deliberately does not save
+
+- Secrets of any kind: passwords, API keys, tokens, private keys.
+- Personal data about you or anyone else.
+- One-off details that won't matter next time, like a file name from a single task.
+
+## Install
+
+### Claude (claude.ai and the desktop app)
+
+1. Download this repository, or just the `learnify` folder.
+2. Zip the `learnify` folder so that `SKILL.md` is inside it (`learnify/SKILL.md`).
+3. In Claude, open **Settings**, find **Skills** (under Capabilities), and upload the zip.
+
+### Claude Code
+
+Copy the folder into your personal skills directory:
+
+```bash
+mkdir -p ~/.claude/skills
+cp -r learnify ~/.claude/skills/
+```
+
+Or put it in a project's `.claude/skills/` folder to use it only in that project.
+
+### Other agents and models
+
+The notes need no special software. To use them with another agent:
+
+- Point the agent at `SKILL.md` (for example, paste it into its system prompt, or reference it from your `AGENTS.md` or rules file), or
+- Simply tell it: "Before you start, read `~/learnings/INDEX.md` and any notes that apply. When you're done, save anything reusable in the same format."
+
+## Configuration
+
+By default the notes live in `~/learnings/`. To keep them somewhere else, set the `LEARNINGS_DIR` environment variable. A common choice is a folder inside an Obsidian vault, so you can browse and edit the notes there.
+
+Linux or macOS (add to `~/.bashrc` or `~/.zshrc`):
+
+```bash
+export LEARNINGS_DIR="$HOME/Documents/ObsidianVault/learnings"
+```
+
+Windows (PowerShell, then open a new terminal):
+
+```powershell
+setx LEARNINGS_DIR "$env:USERPROFILE\Documents\ObsidianVault\learnings"
+```
+
+The notes use `[[wiki-links]]`, which Obsidian understands, but the skill avoids Obsidian-only features like Dataview queries or embeds so that other agents can still read every note.
+
+## Folder layout
+
+```
+learnings/
+├── INDEX.md          one line per note, grouped by folder
+├── tools/            quirks and usage of specific tools and CLIs
+├── workflows/        multi-step procedures that worked
+├── gotchas/          traps, surprising behaviour, fixes after a failure
+└── concepts/         background ideas worth remembering
+```
+
+Folders stay one level deep, which keeps the library easy to scan for both people and agents.
+
+## Note format
+
+Each note starts with frontmatter:
+
+| Field | Meaning |
+| --- | --- |
+| `title` | Short descriptive title. |
+| `os` | `windows`, `linux`, `macos` or `any`. The agent detects it with a command such as `uname` or `ver` rather than guessing. |
+| `model` | The exact model id of the agent that wrote the note, only if it knows it from its setup. Otherwise `unknown`. |
+| `learned` | Date the note was first written (`YYYY-MM-DD`). |
+| `updated` | Date the note was last edited. |
+| `tags` | A short list of keywords. |
+
+The body has four sections: **Problem**, **Solution**, **Why** and **Related**.
+
+## Examples
+
+### A sample note
+
+`learnings/gotchas/fix-path-after-python-install.md`:
+
+```markdown
+---
+title: PATH not updated after installing Python on Windows
+os: windows
+model: unknown
+learned: 2026-12-20
+updated: 2026-12-22
+tags: [python, path, powershell, install]
+---
+
+## Problem
+After installing Python with the official installer, `python` and `pip` were
+still "not recognized" in the open PowerShell window.
+
+## Solution
+1. Close every open terminal and open a new one. The new window picks up the
+   updated PATH.
+2. If it still fails, check that "Add python.exe to PATH" was ticked in the
+   installer, or run `py --version`, which uses the Python launcher instead.
+3. Confirm with `where.exe python`.
+
+## Why
+Windows only reads environment variables when a process starts, so terminals
+opened before the install keep the old PATH.
+
+## Related
+- [[set-env-vars-with-setx]]
+```
+
+### A sample INDEX.md
+
+```markdown
+# Learnings index
+
+## gotchas
+- [[fix-path-after-python-install]] (windows): PATH not updated until terminal restart
+- [[git-crlf-line-endings]] (any): diffs full of ^M after cloning on another OS
+
+## tools
+- [[set-env-vars-with-setx]] (windows): setx persists a variable but not in the current shell
+- [[ffmpeg-trim-without-reencode]] (any): use -ss before -i and -c copy for fast cuts
+
+## workflows
+- [[new-python-project-with-venv]] (linux): venv, pip install -r, and activate in one go
+```
+
+### An example conversation
+
+> **You:** Set up a Python environment for this project and install the requirements.
+>
+> **Agent:** Checking past learnings first. `INDEX.md` has a Windows note on PATH not updating after a Python install, and this machine is Windows (`ver` says Windows 11), so I'll keep that in mind.
+>
+> *(the agent installs Python, `pip` isn't found, it opens a new terminal as the note suggests, and the install works)*
+>
+> **Agent:** Done. The venv is in `.venv` and all requirements are installed.
+> I updated `gotchas/fix-path-after-python-install.md` with the `py --version` fallback, since that's what worked this time.
+
+And on a Linux machine, the same agent would skip that note, because its `os` is `windows`.
+
+## License
+
+[MIT](LICENSE)

@@ -63,7 +63,16 @@ Windows (PowerShell, then open a new terminal):
 setx LEARNINGS_DIR "$env:USERPROFILE\Documents\ObsidianVault\learnings"
 ```
 
-The notes use `[[wiki-links]]`, which Obsidian understands, but the skill avoids Obsidian-only features like Dataview queries or embeds so that other agents can still read every note.
+## Viewing notes in Obsidian
+
+The notes are plain Markdown, so [Obsidian](https://obsidian.md) can open them as they are, with nothing to convert.
+
+- **Open them:** in Obsidian, choose **Open folder as vault** and pick your learnings folder, or set `LEARNINGS_DIR` to a folder inside a vault you already use.
+- **Obsidian-style links:** notes link to each other with `[[note-name]]`, the wiki-link style Obsidian uses. Write the file name without `.md` and without the folder, for example `[[fix-path-after-python-install]]`. Obsidian finds the file wherever it sits in the vault, so keep file names unique.
+- **Backlinks and graph:** because notes link with `[[...]]`, Obsidian's backlinks pane shows which notes point to the one you're reading, and the graph view shows how your lessons connect.
+- **Properties and tags:** the frontmatter (`os`, `model`, `learned`, `updated`, `tags`) shows as Properties at the top of each note, and the `tags` list works with Obsidian's tag search.
+
+The skill avoids Obsidian-only features like Dataview queries or `![[embeds]]`, so other agents can still read every note. Outside Obsidian, a `[[link]]` is just text: an agent reads it as the name of the file to open next, and GitHub shows it as plain text rather than a clickable link.
 
 ## Folder layout
 

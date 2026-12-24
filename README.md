@@ -6,10 +6,15 @@ Learnify keeps a portable library of lessons as plain Markdown files. When an ag
 
 The skill itself is in [`learnify/SKILL.md`](learnify/SKILL.md).
 
+## How it works
+
+1. **Before a task, it reads.** The agent opens `INDEX.md`, skips notes written for a different operating system, and reads only the notes that apply to the task, so it doesn't repeat mistakes it has made before. It treats notes as hints and checks any that look outdated.
+2. **After a task, it writes.** When the agent solved something it would otherwise have to rediscover, like a working fix after a failure, a setup step, a command with tricky flags, or a correction you gave it, it saves a short note in the best-fitting folder.
+3. **It keeps the library tidy.** If a note on the same topic already exists, the agent updates it instead of making a duplicate, and adds or edits that note's line in `INDEX.md`.
+4. **It tells you.** After saving or updating a note, the agent says in one line which note it saved and why.
+
 ## Intended use
 
-- **At the end of a task**, when the agent solved something it would otherwise have to rediscover: a working fix after a failure, a setup step, a command with tricky flags, or a correction you gave it.
-- **At the start of a task**, so the agent checks what it already learned before it begins, and skips mistakes it has made before.
 - **When you switch agents or models.** A lesson one assistant learned on Monday is there for a different assistant on Tuesday. Each note records which model wrote it, so you can judge how much to trust it.
 - **When you work on more than one machine.** Each note records its operating system, so a Windows fix isn't applied on Linux and the other way round.
 

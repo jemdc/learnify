@@ -4,7 +4,7 @@ An AI skill that takes notes on what it learns while you work with it.
 
 Learnify keeps a portable library of lessons as plain Markdown files. When an agent figures out something reusable, like a fix that finally worked, a non-obvious command or a quirk of a tool, it writes a short note. Before the next task, it reads the notes that apply. Because the notes are ordinary `.md` files with simple frontmatter, any agent or model can read and add to them, not just the one that wrote them.
 
-The skill itself is in [`learnify/SKILL.md`](learnify/SKILL.md).
+The skill itself is in [`skills/learnify/SKILL.md`](skills/learnify/SKILL.md).
 
 ## How it works
 
@@ -30,8 +30,8 @@ It's meant for lessons that will come up again. It is not a journal or a log of 
 
 ### Claude (claude.ai and the desktop app)
 
-1. Download this repository, or just the `learnify` folder.
-2. Zip the `learnify` folder so that `SKILL.md` is inside it (`learnify/SKILL.md`).
+1. Download this repository, or just the `skills/learnify` folder.
+2. Zip the `learnify` folder (from inside `skills/`) so that `SKILL.md` is inside it (`learnify/SKILL.md`).
 3. In Claude, open **Settings**, find **Skills** (under Capabilities), and upload the zip.
 
 ### Claude Code
@@ -40,7 +40,7 @@ Copy the folder into your personal skills directory:
 
 ```bash
 mkdir -p ~/.claude/skills
-cp -r learnify ~/.claude/skills/
+cp -r skills/learnify ~/.claude/skills/
 ```
 
 Or put it in a project's `.claude/skills/` folder to use it only in that project.
